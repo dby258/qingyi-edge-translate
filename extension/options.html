@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>轻译 · 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">译</span>
+        <div>
+          <p class="eyebrow">轻译 · 设置</p>
+          <h1>按你的方式读懂英文</h1>
+          <p class="lede">少一点打扰，多一点本句里的准确含义。</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <span id="dirtyBadge" class="dirty-badge" hidden>有未保存的更改</span>
+        <button id="saveTop" class="btn primary" type="button">保存设置</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" aria-labelledby="generalTitle">
+        <div class="panel-head">
+          <div>
+            <p class="section-kicker">01</p>
+            <h2 id="generalTitle">阅读方式</h2>
+          </div>
+          <label class="switch">
+            <input id="enabled" type="checkbox">
+            <span class="switch-track" aria-hidden="true"></span>
+            <span>启用扩展</span>
+          </label>
+        </div>
+
+        <div class="mode-grid" role="radiogroup" aria-label="翻译模式">
+          <label class="mode-card">
+            <input type="radio" name="mode" value="reading">
+            <span class="mode-body">
+              <strong>阅读模式</strong>
+              <small>悬停单词：只显示它在当前句子里的含义。<br>划选文本：翻译选中的全部内容。</small>
+            </span>
+          </label>
+          <label class="mode-card">
+            <input type="radio" name="mode" value="academic">
+            <span class="mode-body">
+              <strong>学术模式</strong>
+              <small>悬停单词：词头、词性、词义。<br>划选文本：翻译选中的全部内容。</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="settings-block">
+          <div class="block-title">悬停翻译</div>
+          <div class="field-grid">
+            <label class="check"><input id="hoverEnabled" type="checkbox"><span>启用悬停单词</span></label>
+            <label class="field">
+              <span>触发方式</span>
+              <select id="hoverTrigger">
+                <option value="always">直接悬停</option>
+                <option value="modifier">按住修饰键再悬停</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>修饰键</span>
+              <select id="hoverModifier">
+                <option value="ctrl">Ctrl</option>
+                <option value="alt">Alt</option>
+                <option value="shift">Shift</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>显示延迟（秒）</span>
+              <input id="hoverDelay" type="number" min="0" max="15" step="0.05" inputmode="decimal">
+            </label>
+          </div>
+          <p class="hint">延迟只决定卡片何时出现；符合条件的悬停会立即开始请求。按住模式下，松开按键就隐藏卡片。鼠标移入卡片后可保持显示并滚动长释义。</p>
+        </div>
+
+        <div class="settings-block compact">
+          <label class="check"><input id="selectionEnabled" type="checkbox"><span>启用划选翻译（鼠标松开后）</span></label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="sourcesTitle">
+        <div class="panel-head">
+          <div>
+            <p class="section-kicker">02</p>
+            <h2 id="sourcesTitle">翻译来源</h2>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>AI 默认不会自动兜底。</strong> 阅读模式悬停单词固定走 AI；其他操作只在下方明确允许、且按优先级轮到 AI 时才会调用 AI。
+        </div>
+
+        <div class="subsection">
+          <h3>来源优先级</h3>
+          <p class="hint">数字越小越先尝试。每种操作只会使用它可用的来源，例如本地词典只服务学术模式的单词悬停。</p>
+          <ol id="orderList" class="order-list"></ol>
+        </div>
+
+        <div class="subsection">
+          <h3>允许 AI 参与的操作</h3>
+          <div class="check-grid">
+            <label class="check"><input id="aiForAcademicWord" type="checkbox"><span>学术模式 · 悬停单词</span></label>
+            <label class="check"><input id="aiForAcademicSelection" type="checkbox"><span>学术模式 · 划选</span></label>
+            <label class="check"><input id="aiForReadingSelection" type="checkbox"><span>阅读模式 · 划选</span></label>
+          </div>
+          <p class="hint">阅读模式 · 悬停单词固定需要 AI，不受这里控制。</p>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-head">
+            <div>
+              <h3>本地词典</h3>
+              <p class="hint">ECDICT 通用英汉词库。只用于学术模式悬停单词，完全在本地查询。</p>
+            </div>
+          </div>
+          <div id="dictInfo" class="dict-info">正在读取本地词典信息…</div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-head">
+            <div>
+              <h3>网站直翻</h3>
+              <p class="hint">按列表顺序尝试已启用的来源，先成功的就用。请求在后台发出，不受网页跨域限制，但仍可能被对方的登录、签名或限流拦住。</p>
+            </div>
+            <div class="inline-actions">
+              <button id="addGoogle" class="btn quiet" type="button">添加 Google 示例</button>
+              <button id="addWebsite" class="btn quiet" type="button">＋ 添加网站源</button>
+            </div>
+          </div>
+          <details class="config-help">
+            <summary>自定义接口怎么写</summary>
+            <div class="help-body">
+              <p><code>{text}</code> 会替换成要翻译的文本：GET 地址中做 URL 编码，POST 的 JSON 请求体中保留为普通字符串。请求头和请求体都填 JSON 对象。</p>
+              <p>“译文取值路径”指向响应中的译文：用点或方括号逐层取值，例如 <code>data.translations.0.translatedText</code>。数组可用 <code>[*]</code> 把所有字符串片段拼起来，例如 Google 示例的 <code>0[*][0]</code>。</p>
+              <p>第一版只处理静态请求模板。需要动态时间戳、签名或登录令牌的接口，不能只靠这里的配置完成。</p>
+            </div>
+          </details>
+          <div id="websiteList" class="website-list"></div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-head">
+            <div>
+              <h3>AI 翻译</h3>
+              <p class="hint">使用 OpenAI 兼容的 Chat Completions 接口。地址填根地址或完整的 <code>/chat/completions</code> 地址。</p>
+            </div>
+            <button id="testAI" class="btn quiet" type="button">测试 AI</button>
+          </div>
+          <div class="ai-grid">
+            <label class="field wide">
+              <span>接口地址</span>
+              <input id="aiEndpoint" type="url" placeholder="例如 https://api.openai.com/v1" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>模型</span>
+              <input id="aiModel" type="text" placeholder="例如 deepseek-chat" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>API Key</span>
+              <span class="input-with-button">
+                <input id="aiKey" type="password" placeholder="只保存在本机" autocomplete="off" spellcheck="false">
+                <button id="aiKeyToggle" class="btn tiny" type="button" aria-label="显示或隐藏密钥">显示</button>
+              </span>
+            </label>
+            <label class="field">
+              <span>请求超时（秒）</span>
+              <input id="aiTimeout" type="number" min="1" max="120" step="1">
+            </label>
+            <label class="check"><input id="aiAllowCache" type="checkbox"><span>允许在当前页面内缓存 AI 结果</span></label>
+          </div>
+          <div id="aiTestResult" class="test-result" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="styleTitle">
+        <div class="panel-head">
+          <div>
+            <p class="section-kicker">03</p>
+            <h2 id="styleTitle">卡片外观</h2>
+          </div>
+        </div>
+        <div class="style-layout">
+          <div class="style-controls">
+            <label class="field">
+              <span>背景填充颜色</span>
+              <span class="color-control"><input id="styleBgColor" type="color"><output id="styleBgColorText"></output></span>
+            </label>
+            <label class="field">
+              <span>背景不透明度</span>
+              <span class="range-row"><input id="styleOpacity" type="range" min="0" max="100" step="1"><output id="styleOpacityText"></output></span>
+            </label>
+            <label class="field">
+              <span>文字颜色</span>
+              <span class="color-control"><input id="styleTextColor" type="color"><output id="styleTextColorText"></output></span>
+            </label>
+            <label class="field">
+              <span>边框颜色</span>
+              <span class="color-control"><input id="styleBorderColor" type="color"><output id="styleBorderColorText"></output></span>
+            </label>
+            <label class="field">
+              <span>边框粗细</span>
+              <span class="range-row"><input id="styleBorderWidth" type="range" min="0" max="8" step="1"><output id="styleBorderWidthText"></output></span>
+            </label>
+            <label class="field">
+              <span>字号</span>
+              <span class="range-row"><input id="styleFontSize" type="range" min="12" max="36" step="1"><output id="styleFontSizeText"></output></span>
+            </label>
+            <p class="hint">字体固定为西文 Times New Roman、中文宋体；边框固定圆角。透明度只作用于卡片背景，不把文字一起变淡。</p>
+          </div>
+          <div class="preview-area" aria-label="卡片外观预览">
+            <p class="preview-label">实时预览</p>
+            <div class="preview-stage">
+              <p class="preview-article">They decided to <span>abandon</span> the original plan.<br>Knowledge is power.</p>
+              <div class="preview-stack">
+                <div id="previewReading" class="preview-card">放弃</div>
+                <div id="previewAcademic" class="preview-card preview-academic"><div class="preview-term">abandon</div><div>vt. 放弃；抛弃；遗弃<br>n. 放任；无拘束</div></div>
+              </div>
+            </div>
+            <p class="hint preview-caption">上方为阅读模式，下方为学术模式。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <button id="resetAll" class="btn quiet" type="button">恢复默认设置</button>
+      <div class="footer-actions">
+        <span id="saveHint" class="hint">设置在保存后立即生效于新打开的页面和已打开的页面。</span>
+        <button id="saveBottom" class="btn primary" type="button">保存设置</button>
+      </div>
+    </footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="shared/core.js"></script>
+  <script src="shared/defaults.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

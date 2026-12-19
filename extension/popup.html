@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>轻译</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup">
+    <header class="top">
+      <div class="identity">
+        <span class="mark" aria-hidden="true">译</span>
+        <div>
+          <h1>轻译</h1>
+          <p>在句子里，读懂这个词。</p>
+        </div>
+      </div>
+      <label class="switch" title="启用或停用轻译">
+        <input id="enabled" type="checkbox" aria-label="启用扩展">
+        <span class="track" aria-hidden="true"></span>
+      </label>
+    </header>
+
+    <main>
+      <div class="eyebrow">当前模式</div>
+      <div class="modes" role="radiogroup" aria-label="翻译模式">
+        <label class="mode">
+          <input type="radio" name="mode" value="reading">
+          <span><strong>阅读</strong><small>本句语境</small></span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="academic">
+          <span><strong>学术</strong><small>词性 · 词义</small></span>
+        </label>
+      </div>
+      <p id="modeHint" class="mode-hint"></p>
+
+      <div class="route-card">
+        <div class="route-title">当前来源顺序</div>
+        <div class="route"><span>悬停单词</span><span id="routeHover" class="path"></span></div>
+        <div class="route"><span>划选文本</span><span id="routeSelect" class="path"></span></div>
+      </div>
+      <p id="aiNotice" class="notice" hidden></p>
+    </main>
+
+    <footer>
+      <button id="openOptions" type="button">打开完整设置 <span aria-hidden="true">→</span></button>
+    </footer>
+  </div>
+  <script src="shared/core.js"></script>
+  <script src="shared/defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

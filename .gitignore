@@ -1,0 +1,18 @@
+# Local release output and test screenshots
+dist/
+tests/_screenshots/
+
+# Python/test caches
+__pycache__/
+*.py[cod]
+*.log
+
+# Local secrets and editor/OS debris
+.env
+.env.*
+*.pem
+qtSettings.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

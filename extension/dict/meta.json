@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "name": "ECDICT basic",
+  "entryCount": 770238,
+  "chunkCount": 256,
+  "hash": "fnv1a32-utf8",
+  "encoding": "gzip+json",
+  "license": "MIT",
+  "source": "https://github.com/skywind3000/ECDICT"
+}
