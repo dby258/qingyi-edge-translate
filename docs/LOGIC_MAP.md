@@ -21,13 +21,13 @@ flowchart LR
 
   subgraph BG["后台 service worker background.js"]
     ORDER["resolveSourceOrder\n全局顺序 × 操作权限"]
-    LOCAL["本地词典\nFNV-1a → 256 个 gzip 分片"]
+    LOCAL["本地词典\nFNV-1a → 256 个 JSON 分片"]
     WEB["网站模板\nGET/POST + 路径取值"]
     AI["AI Chat Completions"]
   end
 
   STORE[("chrome.storage.local")]
-  SHARDS[("extension/dict/*.json.gz")]
+  SHARDS[("extension/dict/*.json")]
   WEBEXT["用户指定网站接口"]
   AIEXT["用户指定 AI 接口"]
 
@@ -104,7 +104,7 @@ sequenceDiagram
 | 请求先发、延迟只管显示 | 把模型/网络等待与用户设置的悬停等待重叠，降低感知延迟 |
 | 只缓存已请求过的内容，不做全页预翻译 | 大量未使用词会浪费调用、触限流；内存不是首要问题 |
 | 缓存仅页面内存、按 provider 开关 | 不长期留存原文，尊重源条款；设置改变自动清空 |
-| 词典分片并按需加载 | 完整词库约 19.4 MB，但每页无需加载全书；一次最多保留 16 片 |
+| 词典分片并按需加载 | 普通 JSON 约 36.6 MB，但每页无需加载全书；一次最多保留 16 片；不用 gzip 是为了通过 Edge 商店的嵌套压缩包校验 |
 | 本地、网站、AI 只返回首个成功结果 | 避免把多来源不同义项混在一张卡片里误导阅读 |
 | 外观只能调列出项，字体和圆角固定 | 用户明确要求；透明度只作用于背景以保可读性 |
 | 静态网站模板，不做任意签名代码 | 第一版轻量、安全、可编辑；复杂认证留给适配器 |

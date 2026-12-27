@@ -44,17 +44,15 @@ async function getShard(shardId) {
     shardCache.set(shardId, value);
     return value;
   }
-  const filename = String(shardId).padStart(2, '0') + '.json.gz';
+  const filename = String(shardId).padStart(2, '0') + '.json';
   const response = await fetch(chrome.runtime.getURL('dict/' + filename));
   if (!response.ok) throw new Error('本地词典分片读取失败：HTTP ' + response.status);
-  let text;
+  let value;
   try {
-    const decompressed = response.body.pipeThrough(new DecompressionStream('gzip'));
-    text = await new Response(decompressed).text();
+    value = await response.json();
   } catch (error) {
-    throw new Error('本地词典分片解压失败：' + failureMessage(error));
+    throw new Error('本地词典分片解析失败：' + failureMessage(error));
   }
-  const value = JSON.parse(text);
   shardCache.set(shardId, value);
   while (shardCache.size > SHARD_CACHE_LIMIT) {
     shardCache.delete(shardCache.keys().next().value);

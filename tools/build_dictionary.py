@@ -5,6 +5,7 @@
   python tools/build_dictionary.py --csv path/to/ecdict.csv --out extension/dict
 
 只保留 word 与 translation；CSV 中的字面量 \\n 转成真实换行。
+每个分片是普通 UTF-8 JSON（不再内嵌 gzip），避免浏览器商店把嵌套压缩包判为无效上传。
 生成的词典是 ECDICT（MIT）的衍生数据，随扩展保留其许可声明。
 """
 
@@ -12,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import gzip
 import json
 from pathlib import Path
 
@@ -30,7 +30,7 @@ def build_dictionary(csv_path: Path, out_dir: Path, chunk_count: int) -> dict:
         raise ValueError("chunk_count must be in [1, 256]")
     if out_dir.exists():
         # 只清理本脚本自己的生成物，不删除其它文件。
-        for item in out_dir.glob("*.json.gz"):
+        for item in list(out_dir.glob("*.json.gz")) + [p for p in out_dir.glob("*.json") if p.name != "meta.json"]:
             item.unlink()
         meta_path = out_dir / "meta.json"
         if meta_path.exists():
@@ -66,18 +66,17 @@ def build_dictionary(csv_path: Path, out_dir: Path, chunk_count: int) -> dict:
             continue
         payload = json.dumps(bucket, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
         # 文件名与 background.js 的十进制 padStart(2, "0") 保持一致。
-        target = out_dir / f"{index:02d}.json.gz"
-        # mtime=0 让重建结果可复现。
-        target.write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))
+        target = out_dir / f"{index:02d}.json"
+        target.write_bytes(payload)
         files_written += 1
 
     meta = {
-        "schema": 1,
+        "schema": 2,
         "name": "ECDICT basic",
         "entryCount": entry_count,
         "chunkCount": chunk_count,
         "hash": "fnv1a32-utf8",
-        "encoding": "gzip+json",
+        "encoding": "json",
         "license": "MIT",
         "source": "https://github.com/skywind3000/ECDICT",
     }

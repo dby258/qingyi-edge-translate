@@ -4,7 +4,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const zlib = require('node:zlib');
 
 const extensionDir = path.resolve(__dirname, '..', 'extension');
 const Core = require(path.join(extensionDir, 'shared', 'core.js'));
@@ -119,21 +118,24 @@ test('分片词典：哈希一致、词条数完整、能找到常见与专业�
   assert.equal(meta.chunkCount, 256);
   let total = 0;
   for (let i = 0; i < meta.chunkCount; i += 1) {
-    const file = path.join(dictDir, String(i).padStart(2, '0') + '.json.gz');
+    const file = path.join(dictDir, String(i).padStart(2, '0') + '.json');
     assert.ok(fs.existsSync(file), '缺少分片 ' + file);
-    total += Object.keys(JSON.parse(zlib.gunzipSync(fs.readFileSync(file)))).length;
+    total += Object.keys(JSON.parse(fs.readFileSync(file, 'utf8'))).length;
   }
   assert.equal(total, meta.entryCount);
   assert.equal(meta.entryCount, 770238);
+  assert.equal(meta.encoding, 'json');
+  assert.equal(fs.readdirSync(dictDir).filter((name) => name.endsWith('.gz')).length, 0, '商店包不能包含嵌套压缩文件');
+  assert.equal(fs.readdirSync(dictDir).filter((name) => /^\d{2,3}\.json$/.test(name)).length, meta.chunkCount);
 
   for (const word of ['abandon', 'take', 'taken', 'liquidity', 'mutex', 'coagulation']) {
     const shard = Core.shardIdForWord(word, meta.chunkCount);
-    const file = path.join(dictDir, String(shard).padStart(2, '0') + '.json.gz');
-    const entries = JSON.parse(zlib.gunzipSync(fs.readFileSync(file)));
+    const file = path.join(dictDir, String(shard).padStart(2, '0') + '.json');
+    const entries = JSON.parse(fs.readFileSync(file, 'utf8'));
     assert.equal(typeof entries[Core.normalizeWordKey(word)], 'string', '找不到词条 ' + word);
   }
   const takeShard = Core.shardIdForWord('take', meta.chunkCount);
-  const takeEntries = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dictDir, String(takeShard).padStart(2, '0') + '.json.gz'))));
+  const takeEntries = JSON.parse(fs.readFileSync(path.join(dictDir, String(takeShard).padStart(2, '0') + '.json'), 'utf8'));
   const take = takeEntries.take;
   assert.match(take, /vt\./);
   assert.match(take, /\n/);

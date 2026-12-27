@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "轻译",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "极简英汉翻译：AI 语境释义、本地词典、划词与可自定义的翻译源。",
   "homepage_url": "https://github.com/dby258/qingyi-edge-translate",
   "minimum_chrome_version": "120",
